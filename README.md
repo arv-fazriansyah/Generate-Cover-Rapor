@@ -1,6 +1,6 @@
 # Generator Cover Rapor
 
-**Live Demo:** https://arv-fazriansyah.github.io/Generate-Cover-Rapor/
+**Live Demo:** https://arv-fazriansyah.github.io/Generate-Cover-Rapor/index.html
 
 ---
 
