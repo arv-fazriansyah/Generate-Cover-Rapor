@@ -304,7 +304,7 @@ dialog .tools{margin-top:16px;justify-content:flex-end}
       <button class="btn sq ghost" id="theme" aria-label="Ganti tema terang/gelap" data-tip="Ganti tema"><svg class="i moon"><use href="#s-moon"/></svg><svg class="i sun"><use href="#s-sun"/></svg></button>
     </div>
     <section class="view" id="v-sekolah">
-      <header><button type="button" class="btn" id="resetSchool"><svg class="i"><use href="#s-reset"/></svg>Kembalikan ke default</button></header>
+      <header><button type="button" class="btn" id="resetSchool"><svg class="i"><use href="#s-reset"/></svg>Kosongkan</button></header>
       <form class="card form" id="schoolForm" onsubmit="return false"></form>
     </section>
 
@@ -344,7 +344,6 @@ dialog .tools{margin-top:16px;justify-content:flex-end}
 
 <script>
 const $ = s => document.querySelector(s);
-const LOGO = 'https://upload.wikimedia.org/wikipedia/commons/5/57/Kab_Bandung_Barat.svg';
 const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const PAPERS = {A4:[210,297], F4:[215,330]};
 
@@ -360,15 +359,24 @@ const FIELDS = [
  ['tempat','Tempat cetak'],['tanggal','Tanggal cetak','date'],['kepsek','Nama kepala sekolah'],['nip','NIP kepala sekolah'],
  ['logo','Logo utama','logo']
 ];
-const DEF_SCHOOL = {nama:'SD NEGERI KANANGASARI', alamat:'Kp. Kanangasari RT003/RW002', npsn:'', tempat:'Cikalongwetan', tanggal:'2025-12-22',
-  kepsek:'Agus Sumarna, S.Pd', nip:'196808161992121001', kementerian:'KEMENTERIAN PENDIDIKAN DAN KEBUDAYAAN', negara:'REPUBLIK INDONESIA',
-  logo:LOGO, paper:'A4'};
+const DEF_SCHOOL = {nama:'', alamat:'', npsn:'', tempat:'', tanggal:'', kepsek:'', nip:'', logo:'', paper:'A4',
+  kementerian:'KEMENTERIAN PENDIDIKAN DAN KEBUDAYAAN', negara:'REPUBLIK INDONESIA'};
 
 const blank = () => Object.fromEntries(COLS.map(([k]) => [k,'']));
 function load(key, fallback){ try{ return JSON.parse(localStorage.getItem(key)) ?? fallback }catch{ return fallback } }
 let school = {...DEF_SCHOOL, ...load('rapor.sekolah', {})};
 if(school.logoFile) school.logo = school.logoFile;
 delete school.logoFile; delete school.logoSekolah;
+// sekali saja: buang isian bawaan versi lama yang tersimpan di browser
+try{
+  if(!localStorage.getItem('rapor.kosong')){
+    const lama = ['SD NEGERI KANANGASARI','Kp. Kanangasari RT003/RW002','Cikalongwetan','2025-12-22','Agus Sumarna, S.Pd','196808161992121001',
+      'https://upload.wikimedia.org/wikipedia/commons/5/57/Kab_Bandung_Barat.svg'];
+    for(const k in school) if(lama.includes(school[k])) school[k] = '';
+    localStorage.setItem('rapor.sekolah', JSON.stringify(school));
+    localStorage.setItem('rapor.kosong', '1');
+  }
+}catch{}
 let students = load('rapor.siswa', []).filter(s => s.nama !== 'Contoh Peserta Didik');
 let current = 0;
 
@@ -440,7 +448,7 @@ function renderSchool(){
   }).join('');
 }
 $('#resetSchool').onclick = async () => {
-  if(await ask('Kembalikan data sekolah ke default?', [['Batal',false],['Kembalikan',true,'pri']])){ school = {...DEF_SCHOOL}; save(); renderSchool(); toast('Data sekolah dikembalikan ke default') }
+  if(await ask('Kosongkan data sekolah?', [['Batal',false],['Kosongkan',true,'destructive']])){ school = {...DEF_SCHOOL}; save(); renderSchool(); toast('Data sekolah dikosongkan') }
 };
 $('#schoolForm').addEventListener('input', e => {
   const k = e.target.dataset.k; if(!k || e.target.type === 'file') return;
@@ -599,7 +607,7 @@ function identity(s){
     ${main('11.','Wali Peserta Didik')}${subs([['Nama','wali'],['Pekerjaan','kerjaWali'],['Alamat','alamatWali']])}
     </table>
     <div class="sign"><div class="photo">3x4</div><div class="ttd">
-      ${esc(school.tempat)}, ${printDate()}<br>Kepala ${esc(titleCase(school.nama))},
+      ${esc(school.tempat || '........................')}, ${printDate()}<br>Kepala ${esc(titleCase(school.nama || 'Sekolah'))},
       <div class="nama">${dash(school.kepsek)}</div>NIP. ${dash(school.nip)}
     </div></div></div>`);
 }
