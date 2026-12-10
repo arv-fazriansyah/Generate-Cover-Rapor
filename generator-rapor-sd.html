@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator Rapor SD</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap">
+<script>try{const t=localStorage.getItem('rapor.tema');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch{}</script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.14 0.04 259.21);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+}
+
+:root{color-scheme:light}
+.dark{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+@supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:var(--border) transparent}}
+[hidden]{display:none!important}
+body{font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--sidebar);color:var(--foreground)}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+button:not(:disabled){cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in oklab,var(--ring) 50%,transparent);outline-offset:0}
+
+/* sidebar (inset, bisa diciutkan jadi ikon) */
+#app{--sw:16rem;display:grid;grid-template-columns:var(--sw) minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden;transition:grid-template-columns .2s linear}
+#app.mini{--sw:4rem}
+aside{display:flex;flex-direction:column;gap:4px;padding:16px;min-width:0;overflow:hidden}
+#app.mini aside{padding:16px}
+.brand{display:flex;gap:8px;align-items:center;height:48px;margin-bottom:8px;white-space:nowrap}
+.logo-box{width:32px;height:32px;border-radius:calc(var(--radius) - 2px);background:var(--primary);color:var(--primary-foreground);display:grid;place-items:center;flex:none}
+.brand b{display:block;font-size:14px;line-height:1.25}
+.brand small{display:block;font-size:12px;color:var(--muted-foreground);line-height:1.25}
+.group{font-size:12px;font-weight:500;color:color-mix(in oklab,var(--foreground) 70%,transparent);padding:8px;white-space:nowrap}
+.nav{display:flex;gap:8px;align-items:center;height:32px;flex:none;padding:8px;border:0;border-radius:calc(var(--radius) - 2px);background:none;color:inherit;font:inherit;text-align:left;white-space:nowrap;overflow:hidden}
+.nav:hover{background:var(--accent)}
+.nav.on{background:var(--accent);color:var(--accent-foreground);font-weight:500}
+#status{margin-top:auto;font-size:12px;color:var(--muted-foreground);padding:8px}
+#app.mini .brand>div,#app.mini .nav span,#app.mini .group,#app.mini #status{display:none}
+
+@media (min-width:861px){
+  .brand #toggle{margin-left:auto;width:32px;height:32px}
+  #app.mini .brand .logo-box,.topbar .sep{display:none}
+}
+
+/* area konten */
+main{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--background);margin:8px 8px 8px 0;border-radius:calc(var(--radius) + 4px);border:1px solid var(--border);box-shadow:0 1px 3px #0000001a;overflow:hidden}
+.topbar{min-height:64px;flex:none;display:flex;align-items:center;gap:12px;padding:0 16px}
+.sep{width:1px;height:24px;background:var(--border)}
+.crumb{min-width:0;margin-right:auto;line-height:1.3}
+.crumb p{font-size:12px;color:var(--muted-foreground)}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding:8px 16px 16px}
+.view>header{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:flex-end}
+h1{font-size:18px;font-weight:700;letter-spacing:-.025em;line-height:1.33}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* button */
+.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;height:36px;padding:0 12px;flex:none;white-space:nowrap;border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);background:var(--background);color:var(--foreground);font:inherit;font-weight:500;box-shadow:0 1px 2px #0000000d;transition:all .15s}
+.btn:hover{background:var(--accent);color:var(--accent-foreground)}
+.btn.pri{background:var(--primary);border-color:transparent;color:var(--primary-foreground)}
+.btn.pri:hover{background:color-mix(in oklab,var(--primary) 90%,transparent)}
+.btn.danger{color:var(--destructive)}
+.btn.destructive{background:var(--destructive);border-color:transparent;color:#fff}
+.btn.destructive:hover{background:color-mix(in oklab,var(--destructive) 90%,transparent)}
+.btn.sq{width:36px;padding:0}
+.btn.ghost{border-color:transparent;background:none;box-shadow:none;border-radius:99px}
+.btn.ghost:hover{background:var(--accent)}
+.btn:disabled{opacity:.5;pointer-events:none}
+.dark .btn:not(.pri,.destructive,.ghost){background:color-mix(in oklab,var(--input) 30%,transparent);border-color:var(--input)}
+.dark .btn:not(.pri,.destructive):hover{background:var(--accent)}
+.sun,.dark .moon{display:none}
+.dark .sun{display:block}
+
+/* card, input, table */
+.card{background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:calc(var(--radius) + 4px);box-shadow:0 1px 3px #0000001a}
+.form{padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;overflow:auto;align-content:start;min-height:0}
+label{display:flex;flex-direction:column;gap:8px;font-weight:500}
+input{height:36px;font:inherit;font-weight:400;color:var(--foreground);border:1px solid var(--input);border-radius:calc(var(--radius) - 2px);padding:0 12px;background:transparent;box-shadow:0 1px 2px #0000000d;min-width:0;outline:none;appearance:none;-webkit-appearance:none}
+input:focus{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent)}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--background) inset;-webkit-text-fill-color:var(--foreground)}
+::selection{background:var(--primary);color:var(--primary-foreground)}
+.field{display:flex;flex-direction:column;gap:8px;font-weight:500;min-width:0}
+
+/* select, popover, kalender */
+.trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;height:36px;min-width:0;padding:0 12px;font:inherit;font-weight:400;color:var(--foreground);background:var(--background);border:1px solid var(--input);border-radius:calc(var(--radius) - 2px);box-shadow:0 1px 2px #0000000d;text-align:left;white-space:nowrap}
+.trigger>span{overflow:hidden;text-overflow:ellipsis}
+.trigger svg.i{opacity:.5}
+.trigger:disabled{opacity:.5;pointer-events:none}
+.dark .trigger{background:color-mix(in oklab,var(--input) 30%,var(--background))}
+.pop{position:fixed;z-index:40;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:calc(var(--radius) - 2px);box-shadow:0 4px 12px #0000001f;padding:4px;display:flex;flex-direction:column;animation:pop .12s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.search{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);padding:0 8px;margin:-4px -4px 4px}
+.search input{border:0;box-shadow:none;padding:0;flex:1;width:100%}
+.search input:focus,.search input:focus-visible{box-shadow:none;outline:none}
+.opts{overflow:auto;min-height:0}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:6px 8px;border:0;border-radius:calc(var(--radius) - 4px);background:none;color:inherit;font:inherit;text-align:left}
+.opt:hover,.opt:focus{background:var(--accent);outline:none}
+.opt svg.i{visibility:hidden}
+.opt[aria-selected=true] svg.i{visibility:visible}
+.empty{padding:12px 8px;text-align:center;color:var(--muted-foreground)}
+.cal{padding:12px;width:276px;overflow:auto}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-head b{font-weight:500}
+.cal-head span{display:flex;gap:4px}
+.cal-head .btn{width:28px;height:28px;padding:0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,36px);text-align:center;row-gap:4px}
+.cal-grid small{color:var(--muted-foreground);font-size:12px;height:24px}
+.day{height:32px;border:0;border-radius:calc(var(--radius) - 2px);background:none;color:inherit;font:inherit}
+.day:hover,.day.today{background:var(--accent)}
+.day.sel{background:var(--primary);color:var(--primary-foreground)}
+.cal-foot{display:flex;justify-content:space-between;margin-top:8px}
+
+/* unggah file */
+.drop{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 12px;border:1px dashed var(--input);border-radius:var(--radius);font-weight:400}
+.drop.over{background:var(--accent);border-color:var(--ring)}
+.drop .thumb{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:calc(var(--radius) - 2px);background:var(--muted);color:var(--muted-foreground);overflow:hidden}
+.drop .thumb img{width:100%;height:100%;object-fit:contain;background:#fff}
+.drop .txt{flex:1;min-width:0;line-height:1.3}
+.drop .txt small{display:block;color:var(--muted-foreground);font-size:12px}
+
+/* tooltip & scrollbar */
+#tip{position:fixed;z-index:60;pointer-events:none;background:var(--primary);color:var(--primary-foreground);font-size:12px;padding:6px 12px;border-radius:calc(var(--radius) - 2px);white-space:nowrap}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--border);border:2px solid transparent;background-clip:padding-box;border-radius:99px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+
+.tablewrap{flex:1;min-height:0;overflow:auto;border-radius:calc(var(--radius) - 2px);box-shadow:none}
+table.grid{border-collapse:separate;border-spacing:0;white-space:nowrap}
+.grid th,.grid td{border-bottom:1px solid var(--border);padding:0;background:var(--background)}
+.grid th{position:sticky;top:0;z-index:2;height:40px;font-weight:500;text-align:left;padding:0 12px}
+.grid tbody tr:hover td{background:var(--muted)}
+.grid td input{border:0;border-radius:0;box-shadow:none;width:170px;height:40px}
+.grid td input:focus{box-shadow:inset 0 0 0 2px var(--ring)}
+.grid .no{position:sticky;left:0;width:46px;min-width:46px;text-align:center;z-index:1;color:var(--muted-foreground)}
+.grid .nm{position:sticky;left:46px;z-index:1;border-right:1px solid var(--border)}
+.grid th.no,.grid th.nm{z-index:3}
+.grid td.act{padding:0 6px}
+.icon{width:32px;height:32px;display:inline-grid;place-items:center;border:0;background:none;border-radius:calc(var(--radius) - 2px);color:var(--muted-foreground)}
+.icon:hover{background:var(--accent);color:var(--foreground)}
+.grid tbody tr:hover .icon:hover{background:var(--background)}
+.icon.del:hover{color:var(--destructive)}
+#stage{flex:1;min-height:0;display:flex;gap:20px;align-items:center;justify-content:center;overflow:hidden;background:var(--muted);border:1px solid var(--border);border-radius:calc(var(--radius) + 4px);padding:16px}
+.frame{position:relative;overflow:hidden;box-shadow:0 4px 16px #0000002e;background:#fff;flex:none}
+.frame>.page{position:absolute;left:0;top:0;transform-origin:0 0}
+
+/* dialog & toast */
+dialog{margin:auto;width:min(92vw,32rem);background:var(--background);color:var(--foreground);border:1px solid var(--border);border-radius:var(--radius);padding:24px;box-shadow:0 10px 30px #0004}
+dialog::backdrop{background:#00000080}
+dialog h3{font-size:18px;margin-bottom:8px}
+dialog p{color:var(--muted-foreground)}
+dialog .tools{margin-top:16px;justify-content:flex-end}
+#toast{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:8px;align-items:center;max-width:min(92vw,356px);padding:16px;background:var(--popover);color:var(--popover-foreground);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 4px 12px #0000001a}
+#scrim,.mobile-only{display:none}
+
+/* ===== Halaman dokumen ===== */
+.page{width:var(--pw,210mm);height:var(--ph,297mm);background:#fff;color:#000;position:relative;overflow:hidden;font-family:Arial,Helvetica,"Liberation Sans",sans-serif}
+.abs{position:absolute;left:15mm;right:15mm;text-align:center}
+.logo{position:absolute;top:30mm;left:50%;transform:translateX(-50%);width:32mm;height:32mm;object-fit:contain}
+.t1{top:69mm;font-size:28pt;font-weight:700}
+.t2{top:83mm;font-size:16pt;font-weight:700;line-height:1.55}
+.sch{top:157mm;font-size:18pt;font-weight:700;line-height:1.25}
+.sch small{display:block;font-size:12.5pt;font-weight:400;margin-top:1.5mm}
+.who{position:absolute;top:var(--who);left:29.5mm;right:29.5mm;text-align:center;font-size:11pt}
+.box{border:.6mm solid #000;min-height:12mm;display:flex;align-items:center;justify-content:center;font-size:16pt;font-weight:700;margin:2mm 0 3mm;padding:1mm 3mm;overflow-wrap:anywhere}
+.foot{bottom:28mm;font-size:16pt;font-weight:700;line-height:1.55}
+.id{padding:29mm 25mm 0 36mm;font-size:12pt;line-height:1.32}
+.id h2{text-align:center;font-size:15pt;text-decoration:underline;margin:0 0 11mm -11mm}
+.id table{width:100%;border-collapse:collapse;table-layout:fixed}
+.id td{vertical-align:top;padding:.25mm 0;overflow-wrap:anywhere}
+.sign{display:flex;margin-top:15mm;padding-left:10mm;break-inside:avoid}
+.photo{width:30mm;height:40mm;border:.4mm solid #000;display:flex;align-items:center;justify-content:center;flex:none}
+.ttd{margin-left:31mm;flex:1}
+.ttd .nama{margin-top:23mm;font-weight:700;text-decoration:underline}
+
+#printroot{display:none}
+@media (max-width:860px){
+  body{background:var(--background)}
+  #app,#app.mini{display:block;height:auto;overflow:visible;--sw:18rem}
+  aside,#app.mini aside{position:fixed;inset:0 auto 0 0;width:18rem;z-index:20;background:var(--sidebar);border-right:1px solid var(--border);transform:translateX(-100%);visibility:hidden;transition:.2s}
+  #app.open aside{transform:none;visibility:visible}
+  #app.open #scrim{display:block;position:fixed;inset:0;z-index:19;background:#00000080}
+  #app.mini .brand>div,#app.mini .group,#app.mini #status{display:block}
+  #app.mini .nav span{display:inline}
+  main{margin:0;border:0;border-radius:0;box-shadow:none;overflow:visible;min-height:100dvh}
+  .view{flex:none}
+  input{font-size:16px}
+  .tablewrap{max-height:70dvh;flex:none}
+  #stage{flex:none;flex-direction:column;overflow:visible}
+}
+@media print{
+  html,body{background:#fff}
+  #app,dialog,#toast,#tip,.pop{display:none!important}
+  #printroot{display:block}
+  #printroot .page{break-after:page;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printroot .page:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+<style id="paperStyle"></style>
+</head>
+<body>
+
+<!-- Tema & komponen diadaptasi dari satnaing/shadcn-admin (MIT, (c) 2024 Sat Naing). Ikon: Lucide (ISC). -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="s-rights" viewBox="0 0 24 24"><path d="m6 17 5-5-5-5" /> <path d="m13 17 5-5-5-5" /></symbol>
+  <symbol id="s-lefts" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5" /> <path d="m18 17-5-5 5-5" /></symbol>
+  <symbol id="s-chev" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5" /> <path d="m7 9 5-5 5 5" /></symbol>
+  <symbol id="s-cal" viewBox="0 0 24 24"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /></symbol>
+  <symbol id="s-img" viewBox="0 0 24 24"><path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" /> <path d="m14 19.5 3-3 3 3" /> <path d="M17 22v-5.5" /> <circle cx="9" cy="9" r="2" /></symbol>
+  <symbol id="s-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+  <symbol id="s-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+  <symbol id="s-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol>
+  <symbol id="s-school" viewBox="0 0 24 24"><path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="M18 4.933V21" /> <path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" /> <path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" /> <path d="M6 4.933V21" /> <circle cx="12" cy="9" r="2" /></symbol>
+  <symbol id="s-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol>
+  <symbol id="s-print" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /> <rect x="6" y="14" width="12" height="8" rx="1" /></symbol>
+  <symbol id="s-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+  <symbol id="s-down" viewBox="0 0 24 24"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></symbol>
+  <symbol id="s-up" viewBox="0 0 24 24"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
+  <symbol id="s-file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M8 13h2" /> <path d="M14 13h2" /> <path d="M8 17h2" /> <path d="M14 17h2" /></symbol>
+  <symbol id="s-trash" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+  <symbol id="s-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="s-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="s-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="s-panel" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M9 3v18" /></symbol>
+  <symbol id="s-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
+  <symbol id="s-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+  <symbol id="s-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+  <symbol id="s-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="s-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
+</svg>
+
+<div id="app">
+  <aside id="side">
+    <div class="brand"><div class="logo-box"><svg class="i"><use href="#s-cap"/></svg></div><div><b>Generator Rapor</b><small>Sekolah Dasar</small></div></div>
+    <div class="group">Data</div>
+    <button class="nav on" data-view="sekolah" data-tip="Input Data Sekolah"><svg class="i"><use href="#s-school"/></svg><span>Input Data Sekolah</span></button>
+    <button class="nav" data-view="siswa" data-tip="Input Data Siswa"><svg class="i"><use href="#s-users"/></svg><span>Input Data Siswa</span></button>
+    <div class="group">Dokumen</div>
+    <button class="nav" data-view="cetak" data-tip="Cetak &amp; Preview"><svg class="i"><use href="#s-print"/></svg><span>Cetak &amp; Preview</span></button>
+    <div id="status">Data tersimpan otomatis di browser ini</div>
+  </aside>
+  <div id="scrim"></div>
+  <main>
+    <div class="topbar">
+      <button class="btn sq" id="toggle" aria-label="Buka/tutup sidebar" data-tip="Sidebar (Ctrl+B)"><svg class="i"><use href="#s-panel"/></svg></button>
+      <div class="sep"></div><div class="crumb"><div data-for="sekolah"><h1>Data Sekolah</h1><p>Dipakai di cover dan blok tanda tangan.</p></div><div data-for="siswa" hidden><h1>Data Siswa</h1><p><span id="count"></span> · bisa tempel (Ctrl+V) banyak sel dari Excel</p></div><div data-for="cetak" hidden><h1>Cetak &amp; Preview</h1></div></div>
+      <button class="btn sq ghost" id="theme" aria-label="Ganti tema terang/gelap" data-tip="Ganti tema"><svg class="i moon"><use href="#s-moon"/></svg><svg class="i sun"><use href="#s-sun"/></svg></button>
+    </div>
+    <section class="view" id="v-sekolah">
+      <header><button type="button" class="btn" id="resetSchool"><svg class="i"><use href="#s-reset"/></svg>Kosongkan</button></header>
+      <form class="card form" id="schoolForm" onsubmit="return false"></form>
+    </section>
+
+    <section class="view" id="v-siswa" hidden>
+      <header>
+        <div class="tools">
+          <button class="btn pri" id="add"><svg class="i"><use href="#s-plus"/></svg>Tambah</button>
+          <button class="btn" id="tpl"><svg class="i"><use href="#s-file"/></svg>Template</button>
+          <button class="btn" id="imp"><svg class="i"><use href="#s-up"/></svg>Import</button>
+          <button class="btn" id="exp"><svg class="i"><use href="#s-down"/></svg>Export</button>
+          <button class="btn danger" id="clear"><svg class="i"><use href="#s-trash"/></svg>Hapus semua</button>
+          <input type="file" id="file" accept=".xlsx,.xls" hidden>
+        </div>
+      </header>
+      <div class="card tablewrap"><table class="grid" id="grid"></table></div>
+    </section>
+
+    <section class="view" id="v-cetak" hidden>
+      <header>
+        <div class="tools">
+          <button class="btn sq" id="prev" aria-label="Sebelumnya" data-tip="Siswa sebelumnya"><svg class="i"><use href="#s-left"/></svg></button>
+          <select id="pick" aria-label="Pilih siswa" data-width="230" hidden></select>
+          <button class="btn sq" id="next" aria-label="Berikutnya" data-tip="Siswa berikutnya"><svg class="i"><use href="#s-right"/></svg></button>
+          <select id="paper" aria-label="Ukuran kertas" hidden><option value="A4">A4</option><option value="F4">F4</option></select>
+          <button class="btn pri" id="print"><svg class="i"><use href="#s-print"/></svg>Cetak</button>
+          <button class="btn pri" id="printAll"><svg class="i"><use href="#s-print"/></svg>Cetak Semua</button>
+        </div>
+      </header>
+      <div id="stage"></div>
+    </section>
+  </main>
+</div>
+<div id="printroot"></div>
+<div id="toast" role="status" hidden><svg class="i"><use href="#s-info"/></svg><span></span></div>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="dlg"><h3>Konfirmasi</h3><p id="dlgText"></p><div class="tools" id="dlgBtns"></div></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const PAPERS = {A4:[210,297], F4:[215,330]};
+
+const COLS = [
+ ['nama','Nama Peserta Didik'],['nisn','NISN'],['nis','NIS'],['tempatLahir','Tempat Lahir'],['tanggalLahir','Tanggal Lahir'],
+ ['jk','Jenis Kelamin'],['agama','Agama'],['pendidikan','Pendidikan Sebelumnya'],['alamat','Alamat Peserta Didik'],
+ ['ayah','Nama Ayah'],['ibu','Nama Ibu'],['kerjaAyah','Pekerjaan Ayah'],['kerjaIbu','Pekerjaan Ibu'],
+ ['jalan','Jalan/Kampung'],['desa','Kelurahan/Desa'],['kecamatan','Kecamatan'],['kabupaten','Kabupaten/Kota'],['provinsi','Provinsi'],
+ ['wali','Nama Wali'],['kerjaWali','Pekerjaan Wali'],['alamatWali','Alamat Wali']
+];
+const FIELDS = [
+ ['nama','Nama sekolah'],['alamat','Alamat sekolah'],['npsn','NPSN (opsional, tampil di cover)'],
+ ['tempat','Tempat cetak'],['tanggal','Tanggal cetak','date'],['kepsek','Nama kepala sekolah'],['nip','NIP kepala sekolah'],
+ ['logo','Logo utama','logo']
+];
+const DEF_SCHOOL = {nama:'', alamat:'', npsn:'', tempat:'', tanggal:'', kepsek:'', nip:'', logo:'', paper:'A4',
+  kementerian:'KEMENTERIAN PENDIDIKAN DAN KEBUDAYAAN', negara:'REPUBLIK INDONESIA'};
+
+const blank = () => Object.fromEntries(COLS.map(([k]) => [k,'']));
+function load(key, fallback){ try{ return JSON.parse(localStorage.getItem(key)) ?? fallback }catch{ return fallback } }
+let school = {...DEF_SCHOOL, ...load('rapor.sekolah', {})};
+if(school.logoFile) school.logo = school.logoFile;
+delete school.logoFile; delete school.logoSekolah;
+// sekali saja: buang isian bawaan versi lama yang tersimpan di browser
+try{
+  if(!localStorage.getItem('rapor.kosong')){
+    const lama = ['SD NEGERI KANANGASARI','Kp. Kanangasari RT003/RW002','Cikalongwetan','2025-12-22','Agus Sumarna, S.Pd','196808161992121001',
+      'https://upload.wikimedia.org/wikipedia/commons/5/57/Kab_Bandung_Barat.svg'];
+    for(const k in school) if(lama.includes(school[k])) school[k] = '';
+    localStorage.setItem('rapor.sekolah', JSON.stringify(school));
+    localStorage.setItem('rapor.kosong', '1');
+  }
+}catch{}
+let students = load('rapor.siswa', []).filter(s => s.nama !== 'Contoh Peserta Didik');
+let current = 0;
+
+function save(){
+  try{
+    localStorage.setItem('rapor.sekolah', JSON.stringify(school));
+    localStorage.setItem('rapor.siswa', JSON.stringify(students));
+    $('#status').textContent = 'Tersimpan ' + new Date().toLocaleTimeString('id-ID');
+  }catch{ $('#status').textContent = 'Gagal menyimpan: penyimpanan browser penuh atau diblokir. Export data Anda.' }
+}
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dash = v => String(v ?? '').trim() ? esc(v) : '-';
+
+function ask(text, buttons){
+  return new Promise(res => {
+    const d = $('#dlg'); $('#dlgText').textContent = text; $('#dlgBtns').innerHTML = '';
+    buttons.forEach(([label,val,cls='']) => {
+      const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = label;
+      b.onclick = () => { d.close(); res(val) }; $('#dlgBtns').append(b);
+    });
+    d.oncancel = () => res(null); d.showModal();
+  });
+}
+
+function toast(msg){
+  const t = $('#toast'); t.querySelector('span').textContent = msg; t.hidden = false;
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.hidden = true, 5000);
+}
+const store = (k,v) => { try{ localStorage.setItem(k,v) }catch{} };
+const isMobile = () => matchMedia('(max-width:860px)').matches;
+function toggleSidebar(){
+  if(isMobile()) $('#app').classList.toggle('open');
+  else store('rapor.sidebar', $('#app').classList.toggle('mini') ? 'mini' : 'full');
+}
+try{ if(localStorage.getItem('rapor.sidebar') === 'mini') $('#app').classList.add('mini') }catch{}
+$('#toggle').onclick = toggleSidebar;
+const mq = matchMedia('(max-width:860px)');
+const placeToggle = () => mq.matches ? $('.topbar').prepend($('#toggle')) : $('.brand').append($('#toggle'));
+mq.addEventListener('change', placeToggle); placeToggle();
+$('#scrim').onclick = () => $('#app').classList.remove('open');
+addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b'){ e.preventDefault(); toggleSidebar() } });
+$('#theme').onclick = () => store('rapor.tema', document.documentElement.classList.toggle('dark') ? 'dark' : 'light');
+
+/* ---------- Navigasi ---------- */
+document.querySelectorAll('.nav').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.nav').forEach(x => x.classList.toggle('on', x === b));
+  ['sekolah','siswa','cetak'].forEach(v => $('#v-'+v).hidden = v !== b.dataset.view);
+  document.querySelectorAll('[data-for]').forEach(x => x.hidden = x.dataset.for !== b.dataset.view); $('#app').classList.remove('open');
+  if(b.dataset.view === 'siswa') renderGrid();
+  if(b.dataset.view === 'cetak') renderPreview();
+});
+
+/* ---------- Data sekolah ---------- */
+const icon = n => `<svg class="i"><use href="#s-${n}"/></svg>`;
+const parseISO = v => { const [y,m,d] = String(v || '').split('-').map(Number); return d ? new Date(y, m-1, d) : null };
+const toISO = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+const longDate = d => `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+const thumb = v => v ? `<img src="${esc(v)}" alt="">` : icon('img');
+function renderSchool(){
+  $('#schoolForm').innerHTML = FIELDS.map(([k,l,t='text']) => {
+    if(t === 'logo'){ const v = school[k], local = v.startsWith('data:'); return `<div class="field">${l}<div class="drop" data-drop="${k}">
+      <div class="thumb">${thumb(v)}</div>
+      <input type="text" class="txt" data-k="${k}" value="${local ? '' : esc(v)}" placeholder="${local ? 'Gambar lokal terpasang' : 'Tempel URL atau seret gambar'}" aria-label="URL ${l}" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn" data-up="${k}">Unggah</button>
+      ${v ? `<button type="button" class="btn sq danger" data-rm="${k}" data-tip="Hapus logo" aria-label="Hapus logo">${icon('trash')}</button>` : ''}
+      <input type="file" accept="image/*" data-k="${k}" hidden></div></div>` }
+    if(t === 'date'){ const d = parseISO(school[k]); return `<div class="field">${l}<button type="button" class="trigger" data-date="${k}" aria-haspopup="dialog" aria-expanded="false"><span>${d ? longDate(d) : 'Pilih tanggal'}</span>${icon('cal')}</button></div>` }
+    return `<label>${l}<input type="text" data-k="${k}" value="${esc(school[k])}" autocomplete="off" spellcheck="false"></label>`;
+  }).join('');
+}
+$('#resetSchool').onclick = async () => {
+  if(await ask('Kosongkan data sekolah?', [['Batal',false],['Kosongkan',true,'destructive']])){ school = {...DEF_SCHOOL}; save(); renderSchool(); toast('Data sekolah dikosongkan') }
+};
+$('#schoolForm').addEventListener('input', e => {
+  const k = e.target.dataset.k; if(!k || e.target.type === 'file') return;
+  school[k] = e.target.value; save();
+  const d = e.target.closest('[data-drop]'); if(d) d.querySelector('.thumb').innerHTML = thumb(school[k]);
+});
+function useImage(k, f){
+  if(!f) return;
+  if(!f.type.startsWith('image/')) return toast('File harus berupa gambar.');
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => { // diperkecil agar muat di localStorage
+    const r = Math.min(1, 600 / Math.max(img.width || 600, img.height || 600)), c = document.createElement('canvas');
+    c.width = (img.width || 600) * r; c.height = (img.height || 600) * r;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    school[k] = c.toDataURL('image/png'); URL.revokeObjectURL(url); save(); renderSchool();
+  };
+  img.onerror = () => toast('Gambar tidak bisa dibaca.');
+  img.src = url;
+}
+$('#schoolForm').addEventListener('change', e => { if(e.target.type === 'file') useImage(e.target.dataset.k, e.target.files[0]) });
+$('#schoolForm').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.up) b.parentElement.querySelector('input[type=file]').click();
+  if(b.dataset.rm){ school[b.dataset.rm] = ''; save(); renderSchool() }
+  if(b.dataset.date) openCalendar(b, b.dataset.date);
+});
+['dragover','dragleave','drop'].forEach(type => $('#schoolForm').addEventListener(type, e => {
+  const z = e.target.closest('[data-drop]'); if(!z) return;
+  e.preventDefault(); z.classList.toggle('over', type === 'dragover');
+  if(type === 'drop') useImage(z.dataset.drop, e.dataTransfer.files[0]);
+}));
+// cegah browser membuka file yang dijatuhkan di luar area unggah
+['dragover','drop'].forEach(t => addEventListener(t, e => e.preventDefault()));
+
+/* ---------- Tabel siswa ---------- */
+function renderGrid(){
+  $('#grid').innerHTML = `<thead><tr><th class="no">No</th>${COLS.map(([k,l]) => `<th class="${k==='nama'?'nm':''}">${l}</th>`).join('')}<th>Aksi</th></tr></thead><tbody>`
+    + students.map((s,i) => `<tr><td class="no">${i+1}</td>${COLS.map(([k,l],c) => `<td class="${k==='nama'?'nm':''}"><input data-r="${i}" data-c="${c}" aria-label="${l} baris ${i+1}" value="${esc(s[k])}" autocomplete="off" spellcheck="false"></td>`).join('')}
+      <td class="act"><button class="icon" data-tip="Preview" data-see="${i}"><svg class="i"><use href="#s-eye"/></svg></button><button class="icon del" data-tip="Hapus baris" data-del="${i}"><svg class="i"><use href="#s-trash"/></svg></button></td></tr>`).join('')
+    + '</tbody>';
+  $('#count').textContent = students.length + ' siswa';
+}
+$('#grid').addEventListener('input', e => {
+  const {r,c} = e.target.dataset; students[r][COLS[c][0]] = e.target.value; save();
+});
+$('#grid').addEventListener('paste', e => {
+  const text = e.clipboardData.getData('text/plain').replace(/\r/g,'').replace(/\n$/,'');
+  if(!/[\t\n]/.test(text) || !e.target.dataset.r) return;
+  e.preventDefault();
+  const r0 = +e.target.dataset.r, c0 = +e.target.dataset.c;
+  text.split('\n').forEach((line,i) => {
+    students[r0+i] ??= blank();
+    line.split('\t').forEach((v,j) => { if(COLS[c0+j]) students[r0+i][COLS[c0+j][0]] = v.trim() });
+  });
+  save(); renderGrid();
+});
+$('#grid').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.see){ current = +b.dataset.see; document.querySelector('[data-view=cetak]').click(); return }
+  const i = +b.dataset.del;
+  if(await ask(`Hapus baris ${i+1} (${students[i].nama || 'tanpa nama'})?`, [['Batal',false],['Hapus',true,'destructive']])){ students.splice(i,1); save(); renderGrid() }
+});
+$('#add').onclick = () => {
+  students.push(blank()); save(); renderGrid();
+  const el = $(`#grid input[data-r="${students.length-1}"][data-c="0"]`); el.focus();
+};
+$('#clear').onclick = async () => {
+  if(await ask('Hapus semua data siswa? Tindakan ini tidak bisa dibatalkan.', [['Batal',false],['Hapus semua',true,'destructive']])){ students = []; current = 0; save(); renderGrid() }
+};
+
+/* ---------- Excel ---------- */
+const hasXLSX = () => window.XLSX || (toast('Pustaka Excel gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.'), false);
+function writeBook(rows, filename, emptyRows=0){
+  const data = [COLS.map(c => c[1]), ...rows.map(s => COLS.map(([k]) => String(s[k] ?? '')))];
+  for(let i=0;i<emptyRows;i++) data.push(COLS.map(() => ''));
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  // format teks supaya nol di depan NISN/NIS tidak hilang
+  for(let r=1;r<data.length;r++) COLS.forEach((_,c) => { const cell = ws[XLSX.utils.encode_cell({r,c})]; if(cell) cell.z = '@' });
+  ws['!cols'] = COLS.map(([,l]) => ({wch: Math.max(16, l.length+4)}));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Data Siswa');
+  XLSX.writeFile(wb, filename);
+}
+$('#tpl').onclick = () => hasXLSX() && writeBook([], 'template-data-siswa.xlsx', 100);
+$('#exp').onclick = () => hasXLSX() && writeBook(students, 'data-siswa.xlsx');
+$('#imp').onclick = () => hasXLSX() && $('#file').click();
+
+const fmtDate = (d,m,y) => `${d} ${MONTHS[m-1]} ${y}`;
+function normalize(key, v){
+  if(key === 'tanggalLahir'){
+    if(typeof v === 'number'){ const d = XLSX.SSF.parse_date_code(v); return d ? fmtDate(d.d,d.m,d.y) : String(v) }
+    const s = String(v).trim(); let m;
+    if((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)) && MONTHS[m[2]-1]) return fmtDate(+m[3],+m[2],m[1]);
+    if((m = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/)) && MONTHS[m[2]-1]) return fmtDate(+m[1],+m[2],m[3]);
+    return s;
+  }
+  if(key === 'nisn' && typeof v === 'number') return String(v).padStart(10,'0');
+  const s = String(v).trim();
+  if(key === 'jk') return /^l$/i.test(s) ? 'Laki-laki' : /^p$/i.test(s) ? 'Perempuan' : s;
+  return s;
+}
+$('#file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  if(!/\.xlsx?$/i.test(f.name)) return toast('Hanya file .xlsx atau .xls yang diterima.');
+  try{
+    const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, defval:'', raw:true});
+    const norm = h => String(h).toLowerCase().replace(/[^a-z]/g,'');
+    const head = (rows.shift() || []).map(norm);
+    const idx = COLS.map(([,l]) => head.indexOf(norm(l)));
+    if(idx[0] < 0) return toast('Kolom "Nama Peserta Didik" tidak ditemukan. Gunakan template.');
+    const list = rows.map(r => Object.fromEntries(COLS.map(([k],i) => [k, idx[i] < 0 ? '' : normalize(k, r[idx[i]] ?? '')])))
+      .filter(s => Object.values(s).some(Boolean));
+    if(!list.length) return toast('Tidak ada data siswa di file tersebut.');
+    const how = await ask(`${list.length} siswa ditemukan. Ganti data lama atau tambahkan?`, [['Batal',null],['Tambahkan','add'],['Ganti','replace','pri']]);
+    if(!how) return;
+    students = how === 'add' ? students.concat(list) : list; current = 0; save(); renderGrid(); toast(list.length + ' siswa berhasil diimpor');
+  }catch(err){ toast('File tidak bisa dibaca: ' + err.message) }
+};
+
+/* ---------- Dokumen ---------- */
+const titleCase = s => s.toLowerCase().replace(/(^|[\s\-\/(])(\p{L})/gu, (_,a,b) => a + b.toUpperCase())
+  .replace(/\b(Sd|Sdn|Sdit|Sds|Mi|Min|Mis)\b/g, w => w.toUpperCase());
+function printDate(){
+  const [y,m,d] = (school.tanggal || '').split('-').map(Number);
+  return d ? fmtDate(d,m,y) : '........................';
+}
+function cover(s){
+  const logo = school.logo;
+  const num = [s.nisn, s.nis].map(dash).join(' / ');
+  return `<div class="page" style="--who:${school.npsn ? 190 : 188}mm">
+    ${logo ? `<img class="logo" src="${esc(logo)}" alt="Logo" onerror="this.style.visibility='hidden'">` : ''}
+    <div class="abs t1">LAPORAN</div>
+    <div class="abs t2">HASIL CAPAIAN KOMPETENSI PESERTA DIDIK<br>SEKOLAH DASAR</div>
+    <div class="abs sch">${esc(school.nama)}<small>${esc(school.alamat)}${school.npsn ? '<br>NPSN: ' + esc(school.npsn) : ''}</small></div>
+    <div class="who">Nama Peserta Didik<div class="box">${dash(s.nama)}</div>NISN / NIS<div class="box">${num}</div></div>
+    <div class="abs foot">${DEF_SCHOOL.kementerian}<br>${DEF_SCHOOL.negara}</div>
+  </div>`;
+}
+function identity(s){
+  const row = (n,label,val,sub='') => `<tr><td>${n}</td><td colspan="${sub?1:2}">${sub ? sub : label}</td>${sub ? `<td>${label}</td>` : ''}<td>:</td><td>${val}</td></tr>`;
+  const main = (n,label,val) => `<tr><td>${n}</td><td colspan="2">${label}</td><td>${val === undefined ? '' : ':'}</td><td>${val ?? ''}</td></tr>`;
+  const subs = list => list.map(([label,key],i) => row('', label, dash(s[key]), 'abcde'[i] + '.')).join('');
+  const ttl = s.tempatLahir || s.tanggalLahir ? [s.tempatLahir, s.tanggalLahir].filter(Boolean).map(esc).join(', ') : '-';
+  return fitPage(`<div class="page id"><h2>IDENTITAS PESERTA DIDIK</h2>
+    <table><colgroup><col style="width:7mm"><col style="width:7mm"><col style="width:44mm"><col style="width:3mm"><col></colgroup>
+    ${main('1.','Nama Peserta Didik',dash(s.nama))}
+    ${main('2.','Nomor Induk',dash(s.nis))}
+    ${main('3.','Tempat, Tanggal Lahir',ttl)}
+    ${main('4.','Jenis Kelamin',dash(s.jk))}
+    ${main('5.','Agama',dash(s.agama))}
+    ${main('6.','Pendidikan Sebelumnya',dash(s.pendidikan))}
+    ${main('7.','Alamat Peserta Didik',dash(s.alamat))}
+    ${main('8.','Nama Orang Tua')}${subs([['Ayah','ayah'],['Ibu','ibu']])}
+    ${main('9.','Pekerjaan Orang Tua')}${subs([['Ayah','kerjaAyah'],['Ibu','kerjaIbu']])}
+    ${main('10.','Alamat Orang Tua')}${subs([['Jalan/Kampung','jalan'],['Kelurahan/Desa','desa'],['Kecamatan/Kota','kecamatan'],['Kabupaten/Kota','kabupaten'],['Provinsi','provinsi']])}
+    ${main('11.','Wali Peserta Didik')}${subs([['Nama','wali'],['Pekerjaan','kerjaWali'],['Alamat','alamatWali']])}
+    </table>
+    <div class="sign"><div class="photo">3x4</div><div class="ttd">
+      ${esc(school.tempat || '........................')}, ${printDate()}<br>Kepala ${esc(titleCase(school.nama || 'Sekolah'))},
+      <div class="nama">${dash(school.kepsek)}</div>NIP. ${dash(school.nip)}
+    </div></div></div>`);
+}
+// kecilkan huruf bila isi panjang, agar tanda tangan tidak terpotong
+function fitPage(html){
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';
+  box.innerHTML = html; document.body.append(box);
+  const page = box.firstElementChild, sign = page.querySelector('.sign');
+  for(let pt = 11.5; pt >= 7 && sign.offsetTop + sign.offsetHeight > page.clientHeight - 45; pt -= .5) page.style.fontSize = pt + 'pt';
+  box.remove(); return page.outerHTML;
+}
+
+/* ---------- Popover, select, kalender, tooltip ---------- */
+let pop = null;
+function closePop(refocus){
+  if(!pop) return;
+  const {el, anchor} = pop; pop = null; el.remove(); anchor.setAttribute('aria-expanded','false');
+  if(refocus) anchor.focus();
+}
+function openPop(anchor, el){
+  closePop(); el.classList.add('pop'); document.body.append(el);
+  pop = {el, anchor}; anchor.setAttribute('aria-expanded','true'); placePop();
+}
+function placePop(){
+  if(!pop) return;
+  const {el, anchor} = pop, a = anchor.getBoundingClientRect();
+  el.style.maxHeight = '';
+  const below = innerHeight - a.bottom - 12, above = a.top - 12;
+  const up = el.offsetHeight > below && above > below;
+  el.style.maxHeight = Math.min(360, up ? above : below) + 'px';
+  el.style.left = Math.max(8, Math.min(a.left, innerWidth - el.offsetWidth - 8)) + 'px';
+  el.style.top = (up ? a.top - el.offsetHeight - 4 : a.bottom + 4) + 'px';
+}
+addEventListener('pointerdown', e => { if(pop && !pop.el.contains(e.target) && !pop.anchor.contains(e.target)) closePop() });
+addEventListener('keydown', e => {
+  if(!pop) return;
+  if(e.key === 'Escape'){ e.preventDefault(); closePop(true) }
+  if(e.key === 'Tab') closePop(true);
+});
+addEventListener('resize', placePop);
+addEventListener('scroll', e => { // popover ikut bergeser; ditutup hanya bila pemicunya keluar layar
+  if(!pop || pop.el.contains(e.target)) return;
+  const a = pop.anchor.getBoundingClientRect();
+  a.bottom < 0 || a.top > innerHeight ? closePop() : placePop();
+}, true);
+
+function enhanceSelect(sel){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'trigger'; b.id = sel.id + '-btn';
+  b.setAttribute('aria-haspopup','listbox'); b.setAttribute('aria-expanded','false');
+  if(sel.dataset.width) b.style.width = sel.dataset.width + 'px';
+  sel.after(b);
+  sel.sync = () => {
+    const text = sel.selectedOptions[0]?.text || '-';
+    b.innerHTML = `<span>${esc(text)}</span>${icon('chev')}`;
+    b.setAttribute('aria-label', sel.getAttribute('aria-label') + ': ' + text);
+    b.disabled = !sel.options.length;
+  };
+  const open = () => {
+    const box = document.createElement('div'), many = sel.options.length > 8;
+    box.style.minWidth = b.offsetWidth + 'px';
+    box.innerHTML = (many ? `<div class="search">${icon('search')}<input type="text" placeholder="Cari..." aria-label="Cari" autocomplete="off"></div>` : '') + '<div class="opts" role="listbox"></div>';
+    const list = box.querySelector('.opts'), q = box.querySelector('input');
+    const draw = term => {
+      list.innerHTML = [...sel.options].filter(o => o.text.toLowerCase().includes(term.toLowerCase()))
+        .map(o => `<button type="button" class="opt" role="option" tabindex="-1" data-v="${esc(o.value)}" aria-selected="${o.value === sel.value}"><span>${esc(o.text)}</span>${icon('check')}</button>`).join('')
+        || '<div class="empty">Tidak ditemukan</div>';
+    };
+    draw(''); openPop(b, box);
+    list.onclick = e => {
+      const o = e.target.closest('.opt'); if(!o) return;
+      sel.value = o.dataset.v; closePop(true); sel.sync(); sel.dispatchEvent(new Event('change'));
+    };
+    box.onkeydown = e => {
+      const items = [...list.querySelectorAll('.opt')], i = items.indexOf(document.activeElement);
+      const to = {ArrowDown: Math.min(i+1, items.length-1), ArrowUp: Math.max(i-1, 0), Home: 0, End: items.length-1}[e.key];
+      if(to !== undefined && !(e.target === q && (e.key === 'Home' || e.key === 'End'))){ e.preventDefault(); items[to]?.focus() }
+      if(e.key === 'Enter' && e.target === q){ e.preventDefault(); items[0]?.click() }
+    };
+    if(q){ q.oninput = () => { draw(q.value); placePop() }; q.focus() }
+    const chosen = list.querySelector('[aria-selected=true]');
+    chosen?.scrollIntoView({block:'nearest'}); if(!q) (chosen || list.querySelector('.opt'))?.focus();
+  };
+  b.onclick = () => pop?.anchor === b ? closePop() : open();
+  b.onkeydown = e => { if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); open() } };
+  sel.sync();
+}
+
+function openCalendar(anchor, key){
+  if(pop?.anchor === anchor) return closePop();
+  const box = document.createElement('div'); box.className = 'cal'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','Pilih tanggal');
+  let view = parseISO(school[key]) || new Date();
+  const pick = v => { school[key] = v; save(); closePop(); renderSchool(); $(`[data-date="${key}"]`).focus() };
+  const draw = focus => {
+    const y = view.getFullYear(), m = view.getMonth(), first = new Date(y,m,1).getDay(), days = new Date(y,m+1,0).getDate();
+    const now = toISO(new Date());
+    const nav = (step, ic, label) => `<button type="button" class="btn" data-step="${step}" aria-label="${label}">${icon(ic)}</button>`;
+    box.innerHTML = `<div class="cal-head"><span>${nav(-12,'lefts','Tahun sebelumnya')}${nav(-1,'left','Bulan sebelumnya')}</span><b>${MONTHS[m]} ${y}</b><span>${nav(1,'right','Bulan berikutnya')}${nav(12,'rights','Tahun berikutnya')}</span></div>
+      <div class="cal-grid">${['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d => `<small>${d}</small>`).join('')}${'<span></span>'.repeat(first)}${
+        Array.from({length:days}, (_,i) => { const v = toISO(new Date(y,m,i+1)); return `<button type="button" class="day${v === school[key] ? ' sel' : v === now ? ' today' : ''}" data-day="${v}" aria-label="${longDate(new Date(y,m,i+1))}">${i+1}</button>` }).join('')}</div>
+      <div class="cal-foot"><button type="button" class="btn" data-set="">Kosongkan</button><button type="button" class="btn" data-set="${now}">Hari ini</button></div>`;
+    if(focus) box.querySelector(focus)?.focus();
+  };
+  box.onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    e.stopPropagation();
+    if(b.dataset.step){ view = new Date(view.getFullYear(), view.getMonth() + +b.dataset.step, 1); draw(`[data-step="${b.dataset.step}"]`); placePop() }
+    else pick(b.dataset.day ?? b.dataset.set);
+  };
+  box.onkeydown = e => {
+    const step = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7}[e.key], v = e.target.dataset.day;
+    if(!step || !v) return;
+    e.preventDefault(); const d = parseISO(v); d.setDate(d.getDate() + step); view = d; draw(`[data-day="${toISO(d)}"]`); placePop();
+  };
+  draw(); openPop(anchor, box);
+  (box.querySelector('.day.sel') || box.querySelector('.day')).focus();
+}
+
+// tooltip
+function showTip(e){
+  const t = e.target.closest?.('[data-tip]'), tip = $('#tip');
+  // menu sidebar hanya butuh tooltip saat diciutkan
+  if(!t || (t.classList.contains('nav') && (!$('#app').classList.contains('mini') || isMobile())) || (e.type === 'focusin' && !t.matches(':focus-visible'))) return;
+  tip.textContent = t.dataset.tip; tip.hidden = false;
+  const a = t.getBoundingClientRect(), side = t.classList.contains('nav');
+  tip.style.left = (side ? a.right + 8 : Math.max(8, Math.min(a.left + (a.width - tip.offsetWidth)/2, innerWidth - tip.offsetWidth - 8))) + 'px';
+  tip.style.top = (side ? a.top + (a.height - tip.offsetHeight)/2 : a.top > 44 ? a.top - tip.offsetHeight - 6 : a.bottom + 6) + 'px';
+}
+['pointerover','focusin'].forEach(t => addEventListener(t, showTip));
+['pointerout','focusout','pointerdown'].forEach(t => addEventListener(t, () => $('#tip').hidden = true));
+
+/* ---------- Preview & cetak ---------- */
+function applyPaper(){
+  const [w,h] = PAPERS[school.paper] || PAPERS.A4;
+  $('#paperStyle').textContent = `:root{--pw:${w}mm;--ph:${h}mm}@page{size:${w}mm ${h}mm;margin:0}`;
+}
+function renderPreview(){
+  applyPaper();
+  current = Math.min(Math.max(current,0), Math.max(students.length-1,0));
+  const n = students.length;
+  $('#pick').innerHTML = students.map((s,i) => `<option value="${i}">${i+1}. ${esc(s.nama || '(tanpa nama)')}</option>`).join('');
+  $('#pick').value = current; $('#paper').value = school.paper;
+  $('#prev').disabled = current <= 0; $('#next').disabled = current >= n-1; $('#print').disabled = $('#printAll').disabled = !n;
+  $('#stage').innerHTML = n ? [cover, identity].map(fn => `<div class="frame">${fn(students[current])}</div>`).join('') : '';
+  ['#pick','#paper'].forEach(q => $(q).sync());
+  fit();
+}
+function fit(){
+  const st = $('#stage'), frames = st.querySelectorAll('.frame');
+  if(!frames.length || $('#v-cetak').hidden) return;
+  const page = frames[0].firstElementChild, w = page.offsetWidth, h = page.offsetHeight;
+  const W = st.clientWidth - 32, H = st.clientHeight - 32;
+  const mobile = matchMedia('(max-width:860px)').matches;
+  const side = Math.min((W-20)/(2*w), H/h), stack = Math.min(W/w, (H-20)/(2*h));
+  const column = mobile || stack > side;
+  const k = mobile ? W/w : Math.max(side, stack);
+  st.style.flexDirection = column ? 'column' : 'row';
+  frames.forEach(f => { f.style.width = w*k+'px'; f.style.height = h*k+'px'; f.firstElementChild.style.transform = `scale(${k})` });
+}
+new ResizeObserver(() => requestAnimationFrame(fit)).observe($('#stage'));
+let printAll = false;
+function buildPrint(){
+  applyPaper();
+  const list = printAll ? students : students.slice(current, current+1);
+  $('#printroot').innerHTML = list.map(s => cover(s) + identity(s)).join('');
+}
+window.addEventListener('beforeprint', buildPrint);
+async function printDoc(all){
+  printAll = all;
+  buildPrint();
+  // tunggu semua logo selesai dimuat
+  await Promise.all([...$('#printroot').querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  window.print();
+}
+$('#print').onclick = () => printDoc(false);
+$('#printAll').onclick = () => printDoc(true);
+addEventListener('afterprint', () => printAll = false);
+$('#pick').onchange = e => { current = +e.target.value; renderPreview() };
+$('#prev').onclick = () => { current--; renderPreview() };
+$('#next').onclick = () => { current++; renderPreview() };
+$('#paper').onchange = e => { school.paper = e.target.value; save(); renderPreview() };
+
+['#pick','#paper'].forEach(q => enhanceSelect($(q)));
+applyPaper(); renderSchool(); renderGrid();
+</script>
+</body>
+</html>
